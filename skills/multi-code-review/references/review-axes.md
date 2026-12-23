@@ -1,6 +1,15 @@
 # Review-axis instructions
 
-The coordinator must give each reviewer the shared review packet plus only the section for that reviewer's axis. Review changed code in its surrounding context. Flag pre-existing issues only when the change depends on them or makes them worse.
+Review the assigned areas in context. Flag pre-existing issues only when the change depends on them or makes them worse. Label them clearly.
+
+## Reviewer report
+
+Verify findings against the code. Under **Findings**, give severity, `path:line`, a short title, issue, concrete impact, smallest sound fix, evidence and confidence (high, medium or low). Under **Checks performed**, list files and paths inspected, commands run and results. If nothing qualifies, say so and describe coverage.
+
+- **CRITICAL** covers release blockers such as exploitable vulnerabilities, data loss or broken core behavior.
+- **REQUIRED** covers reproducible bugs, unmet requirements, unsafe design regressions, material operational problems that must be fixed before merge, and additions proven unnecessary.
+- **OPTIONAL** covers concrete non-blocking improvements.
+- **NIT** covers minor conventions or presentation. Use sparingly.
 
 ## Correctness reviewer
 
@@ -11,7 +20,7 @@ Determine whether the change implements the stated behavior.
 - Read tests before judging the implementation. Confirm that assertions exercise behavior and would fail under a meaningful regression.
 - Compare the implementation with the task, specification, API contract, and existing call sites.
 - Look for off-by-one errors, stale state, race conditions, broken invariants, incompatible migrations, and failure paths that report success.
-- Run the narrowest relevant tests when safe. Report commands and results. Do not claim that tests pass unless you ran them or received trustworthy output in the packet.
+- Check whether the packet's results cover the diff. For gaps, run the narrowest relevant tests when safe. Distinguish checks you ran from evidence you inspected.
 
 Stay out of style, broad design preferences, speculative security, and micro-optimization unless they directly cause incorrect behavior.
 
@@ -25,6 +34,22 @@ Judge whether a maintainer can understand and safely change the code.
 - Identify dead or orphaned code made obsolete by the change. Report it, but do not delete it.
 - Treat large files and diffs as inspection signals, not automatic failures. Explain the concrete comprehension or change-isolation problem.
 - Prefer a remedy that removes branches or concepts over moving the same complexity behind another wrapper.
+
+### Every addition earns its place
+
+List everything the diff introduces: parameters, flags, fields, constants, types, helpers, exports, files, branches, fallbacks, dependencies and tests. Trace each one through every code path that sets it and every path that reads it, callers outside the diff included. Then name the requirement that fails without it. The pass is done when every addition is traced.
+
+Look for these in particular:
+
+- **A value that never varies.** Every caller passes the same value, such as a flag that is `true` everywhere, or a default nobody overrides. Delete it and the branch it guards.
+- **An odd one out.** One entry is written inline in a list of named references, such as an object literal with its own fields and callbacks between `SOME_JOB_1` and `SOME_JOB_2`. Ask first whether the entry is needed. If it is, define it the way its neighbors are.
+- **A path nothing reaches.** A guard, fallback or catch covers a state that the types or callers already rule out.
+- **A second way to do one thing.** An existing helper, type or component already does the job.
+- **Room for later.** An option, generic or layer serves a use that neither this change nor a later PR named in the packet has.
+
+The fix is the smallest version that still meets the goal: delete, inline or reuse, in that order. Say what can go and roughly how many lines it saves. Input validation at trust boundaries, access checks and compatibility with stored data or deployed clients earn their place when you can name what they protect.
+
+Rate an addition REQUIRED when the trace proves that nothing needs it and that deleting it changes no behavior. Rate inlining, reuse and judgment calls OPTIONAL. Under **Checks performed**, give one line per addition or group of related additions with what needs it.
 
 Do not report formatting already enforced by tooling, personal naming preferences, or requests for comments that merely narrate obvious code.
 
