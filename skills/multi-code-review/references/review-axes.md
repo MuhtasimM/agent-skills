@@ -2,9 +2,11 @@
 
 Review the assigned areas in context. Flag pre-existing issues only when the change depends on them or makes them worse. Label them clearly.
 
+For a PR or branch, run tests only when `git status --short` is empty and `git rev-parse HEAD` matches the packet's head commit. Otherwise read files with `git show <head>:<path>` and report the tests as not run. The checkout is shared, so it can hold another session's edits.
+
 ## Reviewer report
 
-Verify findings against the code. Under **Findings**, give severity, `path:line`, a short title, issue, concrete impact, smallest sound fix, evidence and confidence (high, medium or low). Under **Checks performed**, list files and paths inspected, commands run and results. If nothing qualifies, say so and describe coverage.
+Check each finding against the callers, guards and tests that reach the code, and drop it when they rule it out. Under **Findings**, give severity, `path:line`, a short title, issue, concrete impact, smallest sound fix, evidence and confidence (high, medium or low). Under **Checks performed**, list files and paths inspected, commands run and results. If nothing qualifies, say so and describe coverage.
 
 - **CRITICAL** covers release blockers such as exploitable vulnerabilities, data loss or broken core behavior.
 - **REQUIRED** covers reproducible bugs, unmet requirements, unsafe design regressions, material operational problems that must be fixed before merge, and additions proven unnecessary.
@@ -17,7 +19,7 @@ Determine whether the change implements the stated behavior.
 
 - Trace inputs, state transitions, outputs, and error paths through the changed code.
 - Check boundary cases such as empty values, nullability, limits, ordering, retries, partial failure, concurrency, and cleanup.
-- Read tests before judging the implementation. Confirm that assertions exercise behavior and would fail under a meaningful regression.
+- Read tests before judging the implementation. Confirm that assertions exercise behavior. For each condition the change adds that affects behavior, name the test that would fail if it were inverted. Report a finding when there is none.
 - Compare the implementation with the task, specification, API contract, and existing call sites.
 - Look for off-by-one errors, stale state, race conditions, broken invariants, incompatible migrations, and failure paths that report success.
 - Check whether the packet's results cover the diff. For gaps, run the narrowest relevant tests when safe. Distinguish checks you ran from evidence you inspected.

@@ -9,7 +9,7 @@ Review the change against its goal and repository conventions. Do not edit, post
 
 ## Prepare one review packet
 
-Use the requested target and base, defaulting to staged and unstaged changes. Include the absolute repository path, exact commands to reproduce the diff, changed files, intended behavior, repository instructions, relevant context, tests and known check results. Share paths instead of copying large diffs. If several reviewers need the same test, assign it once and share the output. Each reviewer judges the evidence independently.
+Use the requested target and base, defaulting to staged and unstaged changes. Include the absolute repository path, exact commands to reproduce the diff, the head commit for a PR or branch, changed files, intended behavior, repository instructions, relevant context, tests and known check results. Share paths instead of copying large diffs. If several reviewers need the same test, assign it once and share the output. Each reviewer judges the evidence independently.
 
 Read [review axes](references/review-axes.md), [security checklist](references/security-checklist.md) and [performance checklist](references/performance-checklist.md) in full.
 

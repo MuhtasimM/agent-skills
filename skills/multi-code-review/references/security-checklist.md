@@ -15,6 +15,7 @@ Use this checklist for the security axis. Start with the changed trust boundarie
 - Confirm ignore rules cover local secret files and private keys when the change adds such files.
 - Exclude password hashes, reset tokens, full payment data, private keys, internal stack traces, SQL text, and other sensitive fields from responses and logs.
 - Require transport encryption for sensitive external communication. Check encryption at rest only when the changed code owns that responsibility or a policy requires it.
+- When the change stores new personal data, check that it has a stated purpose, a retention limit and a deletion path that reaches caches, indexes and backups.
 - Redact secret values in the review report.
 
 ## Authentication and sessions
@@ -31,6 +32,7 @@ Use this checklist for the security axis. Start with the changed trust boundarie
 - Enforce authorization on the server for each action and resource. UI hiding is not an access control.
 - Check ownership and tenant constraints on both reads and writes to prevent insecure direct object references and cross-tenant access.
 - Scope admin routes, service credentials, API keys, and agent tools to the minimum permissions needed.
+- Fail closed. Deny access when a permission, role or tenant lookup errors, times out or returns nothing.
 - Recheck authorization after redirects, asynchronous handoffs, retries, and background processing when identity context crosses a boundary.
 
 ## Untrusted input and output

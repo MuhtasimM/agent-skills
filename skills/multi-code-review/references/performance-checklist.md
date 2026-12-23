@@ -24,7 +24,8 @@ Use this checklist for the performance axis. Focus on work introduced by the dif
 - Check indexes for new filter, join, sort, and uniqueness patterns. Use a query plan for material claims.
 - Paginate or stream collections that can grow. Avoid fetching unused columns or entire tables.
 - Check transaction scope, lock duration, connection-pool use, contention, and repeated round trips.
-- Validate cache keys, invalidation, cardinality, expiry, stampede control, and memory limits. A fast stale answer can still be a correctness bug.
+- Check that a cache key includes every input the response varies on, such as tenant, viewer, permissions and locale. A missing one can serve one user's data to another.
+- Validate invalidation, cardinality, expiry, stampede control, and memory limits. A fast stale answer can still be a correctness bug.
 
 ## Backend and API paths
 
